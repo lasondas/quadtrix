@@ -500,50 +500,48 @@ export function TZ(z) {
  * @returns {Matrix} the projection matrix
  */
 export function MProj(h) {
-
-// TODO: allow specifying z limits for NDC, WebGPU and WebGL have different conventions
-
-  const {aspect, fov, zNear, zFar}={
+  const {aspect, fov, zNear, zFar, zMin, zMax}={
     aspect: 1,
     fov: Math.PI/2,
-    zNear: -1,
+    zNear: -0.1,
     zFar: -1000,
+    zMin: 0, // 0 for WebGPU and -1 for WebGL
+    zMax: 1, // +1 both for WebGPU and WebGL
     ...h,
   };
 
   // (x, y, z, w): input vector
   // (x', y', z', w'): transformed vector
   // a, b, c, d: values to be determined, the projection matrix is set up such that:
-  //  x'=a*x
-  //  y'=b*y
-  //  z'=c*z+d (assuming w=1)
-  //  w'=z
+  //    x'=a*x
+  //    y'=b*y
+  //    z'=c*z+d (assuming w=1)
+  //    w'=-z
 
   // k controls the scaling of x' and y'. points that are on the top and bottom edge of the field of view are characterised by
   // |y/z|=tan(fov/2), and for the transformed y by |y'/z|=1. choose k such that |y/z|=tan(fov/2) <=> |y'/z|=1
   const k=1/Math.tan(fov/2);
 
   // TODO: does this make any sense for allowing positive far and near zs?
-  const s=Math.sign(zNear);
+  const s=-Math.sign(zNear);
 
   // apply aspect ratio to x, to fix top and bottom (could be applied to y with b=k*aspect to fix left and right instead)
   const a=s*k/aspect;
   const b=s*k;
 
   const [zn, zf]=[zNear, zFar];
-  const [z0, z1]=[-1, 1];
+  const [z0, z1]=[zMin, zMax];
 
   // let f(z)=z'/w', the z-value after perspective division.
   // solve for c and d in f(zn)=z0 and f(zf)=z1
-  // for WebGL, z0=-1 and z1=1
 
-  const c=(zn*z0-zf*z1)/(zn-zf);
-  const d=zf*z1-c*zf;
+  const c=(zf*z1-zn*z0)/(zn-zf);
+  const d=-zf*(z1+c);
 
   return [
     a, 0, 0, 0,
     0, b, 0, 0,
-    0, 0, c, 1,
+    0, 0, c, -1,
     0, 0, d, 0
   ];
 }

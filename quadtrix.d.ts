@@ -14,7 +14,9 @@ type Projection={
   aspect: number,
   fov: number,
   zNear: number,
-  zFar: number
+  zFar: number,
+  zMin: number,
+  zMax: number
 };
 
 // TypeScript does not allow multiple rest elements (like [...A, ...B]) in type definitions,

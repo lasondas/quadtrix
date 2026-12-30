@@ -1,6 +1,6 @@
 {
-  "name": "qtrix",
-  "version": "0.1.0",
+  "name": "q4trix",
+  "version": "0.2.0",
   "description": "a minimalistic linear algebra and matrix library for WebGL and WebGPU",
   "license": "MIT",
   "author": "Otto Järvinen",
